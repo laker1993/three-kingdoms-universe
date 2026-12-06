@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>三国人物关系宇宙 · Three Kingdoms Universe</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- WebGL 与 2D Canvas 混合画布 -->
+      <div id="canvas-stage">
+        <canvas id="webgl-canvas"></canvas>
+        <canvas id="hud-canvas"></canvas>
+      </div>
+
+      <!-- 鼠标悬停圆形准星与提示 -->
+      <div id="hover-reticle" class="hidden">
+        <div class="reticle-ring"></div>
+        <div class="reticle-tooltip"></div>
+      </div>
+
+      <!-- 顶部中央标题与状态胶囊 -->
+      <header class="top-title-card glass-panel">
+        <h1 class="main-title">三国人物关系宇宙</h1>
+        <p id="subtitle-stats" class="sub-title">加载星图中...</p>
+        <div id="context-pill" class="context-pill hidden"></div>
+      </header>
+
+      <!-- 右上角信息与说明按钮 -->
+      <div class="top-right-actions">
+        <button id="btn-info" class="icon-btn glass-panel" title="技术原理与数据说明">i</button>
+      </div>
+
+      <!-- 左上角搜索框与可折叠导航抽屉 -->
+      <aside class="left-drawer-wrap">
+        <div class="search-box glass-panel">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="搜索三国人物 (中文 / 拼音 / English)..."
+            autocomplete="off"
+          />
+          <button id="search-clear" class="search-clear hidden" title="清空">×</button>
+          <div id="search-dropdown" class="search-dropdown glass-panel hidden"></div>
+        </div>
+
+        <div id="nav-panel" class="nav-panel glass-panel">
+          <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="legends">★ 名将名士</button>
+            <button class="nav-tab" data-tab="factions">🏯 势力阵营</button>
+            <button class="nav-tab" data-tab="highlights">🔥 看点</button>
+            <button id="btn-collapse-nav" class="nav-collapse-btn" title="收起/展开">▾</button>
+          </div>
+          <div id="nav-body" class="nav-body"></div>
+        </div>
+      </aside>
+
+      <!-- 左下角图例面板 -->
+      <section id="legend-panel" class="legend-panel glass-panel"></section>
+
+      <!-- 右下角视图与 LOD 控制面板 -->
+      <section class="control-panel glass-panel">
+        <div class="control-header">
+          <span>⚙ 视图控制</span>
+          <button id="btn-collapse-ctrl" class="mini-toggle">▾</button>
+        </div>
+        <div id="control-body" class="control-body">
+          <div class="ctrl-row">
+            <span class="ctrl-label">配色</span>
+            <div class="segmented" id="color-mode-group">
+              <button class="seg-btn active" data-mode="cluster">星团</button>
+              <button class="seg-btn" data-mode="faction">阵营</button>
+              <button class="seg-btn" data-mode="role">定位</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">视图</span>
+            <div class="ctrl-btn-group">
+              <button id="btn-autorotate" class="pill-btn active">⏸ 自转中</button>
+              <button id="btn-reset" class="pill-btn">↺ 重置</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">全部名字</span>
+            <input id="slider-global-labels" type="range" min="30" max="720" step="10" value="180" />
+            <span id="val-global-labels" class="ctrl-val">180</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">相关名字</span>
+            <input id="slider-rel-labels" type="range" min="20" max="240" step="10" value="100" />
+            <span id="val-rel-labels" class="ctrl-val">100</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">名字大小</span>
+            <input id="slider-label-scale" type="range" min="0.7" max="1.6" step="0.1" value="1.0" />
+            <span id="val-label-scale" class="ctrl-val">1.0</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">同乡连线</span>
+            <button id="btn-hometown" class="pill-btn active">显示</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部居中情境详情浮窗 -->
+      <section id="detail-card" class="detail-card glass-panel hidden"></section>
+
+      <!-- 技术说明弹窗 -->
+      <div id="info-modal" class="modal-backdrop hidden">
+        <div class="modal-card glass-panel">
+          <div class="modal-head">
+            <h2>三国人物关系宇宙 · 技术实现说明</h2>
+            <button id="btn-close-info" class="close-btn">×</button>
+          </div>
+          <div class="modal-content">
+            <p>本项目复刻了三维星河关系图谱的完整技术链路：</p>
+            <ul>
+              <li><b>离线图计算与边捆绑</b>：构建 700+ 位三国历史人物与近万条 6 类关系边，经三维力导向（ForceAtlas2-3D 风格）+ 社区发现 + <b>3D 边捆绑（Edge Bundling + Catmull-Rom 曲线采样）</b>消除“毛线球”遮挡。</li>
+              <li><b>WebGL 加法混合星图</b>：使用 Three.js 将数十万曲线线段打包为单次绘制的 <code>BufferGeometry</code>，配合 <code>AdditiveBlending</code> 实现纤维束发光叠加效果。</li>
+              <li><b>2D Canvas 屏幕投影 LOD</b>：叠加透明 2D Canvas 每帧投影排序，根据「全部名字」「相关名字」「名字大小」滑块动态预算绘制高清汉字胶囊与勋章头像。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
